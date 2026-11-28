@@ -13,7 +13,13 @@
                 <h1 class="titulo-seccion h4 mb-0">Venta #<span th:text="${venta.id}">1</span></h1>
                 <span class="text-muted" th:text="${#temporals.format(venta.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026</span>
             </div>
-            <p class="mb-4"><strong>Cliente:</strong> <span th:text="${venta.cliente}">Cliente general</span></p>
+            <p class="mb-1"><strong>Estado:</strong>
+                <span class="badge" th:classappend="${venta.estado.claseBadge}" th:text="${venta.estado.etiqueta}">Pendiente</span></p>
+            <p class="mb-1" th:if="${venta.mesa != null}"><strong>Mesa:</strong>
+                <span th:text="${venta.mesa.numero} + ' (' + ${venta.mesa.zona} + ')'">3 (Salón)</span></p>
+            <p class="mb-1"><strong>Cliente:</strong> <span th:text="${venta.cliente}">Cliente general</span></p>
+            <p class="mb-4"><strong>Registrado por:</strong>
+                <span th:text="${venta.usuario != null} ? ${venta.usuario.nombreCompleto} + ' (' + ${venta.usuario.username} + ')' : 'Sin registro'">Cajero de turno</span></p>
 
             <div class="table-responsive">
                 <table class="table align-middle">

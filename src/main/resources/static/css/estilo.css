@@ -79,3 +79,37 @@ body {
     background-color: #f5b041;
     color: #3b2a1e;
 }
+
+/* Pantalla de inicio de sesión */
+.login-fondo {
+    background: linear-gradient(135deg, var(--cafe-oscuro), var(--cafe-primario));
+}
+.login-tarjeta {
+    max-width: 420px;
+}
+.login-logo {
+    font-size: 3rem;
+    line-height: 1;
+}
+
+/* Pantalla de pedidos: borde según el estado */
+.pedido-tarjeta { border-top: 6px solid #6c757d; }
+.pedido-en_preparacion { border-top-color: #f5b041; }
+.pedido-listo { border-top-color: #198754; }
+
+/* Pantalla de nuevo pedido */
+.selector-cantidad { width: 120px; }
+.selector-cantidad .cantidad { -moz-appearance: textfield; }
+.selector-cantidad .cantidad::-webkit-inner-spin-button,
+.selector-cantidad .cantidad::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.precio-venta { color: var(--cafe-oscuro); white-space: nowrap; }
+.producto-elegido { outline: 3px solid var(--cafe-primario); }
+.total-pedido { color: var(--cafe-oscuro); }
+@media (min-width: 992px) {
+    .resumen-pedido { position: sticky; top: 80px; }
+}
+
+/* Panel de mesas */
+.mesa-tarjeta { border-top: 6px solid #198754; }
+.mesa-ocupada { border-top-color: #dc3545; background: #fff7f7; }
+.mesa-numero { font-size: 2.2rem; font-weight: 800; color: var(--cafe-oscuro); line-height: 1.1; }

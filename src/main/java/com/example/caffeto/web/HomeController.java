@@ -2,6 +2,7 @@ package com.example.caffeto.web;
 
 import com.example.caffeto.repository.ProductoRepository;
 import com.example.caffeto.service.VentaService;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,12 +21,19 @@ public class HomeController {
     }
 
     @GetMapping({"/", "/dashboard"})
-    public String dashboard(Model model) {
+    public String dashboard(Model model, Authentication auth) {
+        // El tablero muestra dinero: solo lo ven administrador y cajero
+        boolean veTablero = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN") || a.getAuthority().equals("ROLE_CAJERO"));
+        if (!veTablero) {
+            boolean esMesero = auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_MESERO"));
+            return esMesero ? "redirect:/mesas" : "redirect:/pedidos";
+        }
         BigDecimal total = ventaService.totalVendido();
         long cantidad = ventaService.cantidadVentas();
-        long productos = productoRepository.count();
+        long productos = productoRepository.countByActivoTrue();
         long sinStock = productoRepository.findAllConCategoria().stream()
-                .filter(p -> p.getStock() <= 5)
+                .filter(p -> p.isActivo() && p.getStock() <= 5)
                 .count();
 
         model.addAttribute("totalVendido", total);

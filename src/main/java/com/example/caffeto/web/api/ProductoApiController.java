@@ -72,6 +72,13 @@ public class ProductoApiController {
         return ResponseEntity.noContent().build();
     }
 
+    /** Vuelve a habilitar un producto desactivado. */
+    @PatchMapping("/{id}/activar")
+    public ProductoDto activar(@PathVariable Long id) {
+        productoService.activar(id);
+        return ProductoDto.desde(productoService.buscar(id));
+    }
+
     /** Recurso no encontrado: responde 404 en lugar de error 500. */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<String> noEncontrado(IllegalArgumentException e) {

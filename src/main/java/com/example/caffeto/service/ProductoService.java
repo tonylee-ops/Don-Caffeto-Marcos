@@ -39,6 +39,13 @@ public class ProductoService {
         return buscar(guardado.getId());
     }
 
+    /** Vuelve a habilitar un producto desactivado para que aparezca en ventas. */
+    public void activar(Long id) {
+        Producto p = buscar(id);
+        p.setActivo(true);
+        productoRepository.save(p);
+    }
+
     /** Baja lógica: el producto deja de venderse pero se conserva el historial de ventas. */
     public void desactivar(Long id) {
         Producto p = buscar(id);

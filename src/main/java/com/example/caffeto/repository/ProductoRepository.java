@@ -19,4 +19,6 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
     java.util.Optional<Producto> findByIdConCategoria(@Param("id") Long id);
 
     long countByCategoriaId(Long categoriaId);
+
+    long countByActivoTrue();
 }

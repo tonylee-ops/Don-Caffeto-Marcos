@@ -16,19 +16,21 @@
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead>
-                    <tr><th>#</th><th>Fecha</th><th>Cliente</th><th class="text-center">Ítems</th><th class="text-end">Total</th><th></th></tr>
+                    <tr><th>#</th><th>Fecha</th><th>Cliente</th><th>Registrado por</th><th class="text-center">Ítems</th><th>Estado</th><th class="text-end">Total</th><th></th></tr>
                 </thead>
                 <tbody>
                     <tr th:each="v : ${ventas}">
                         <td th:text="${v.id}">1</td>
                         <td th:text="${#temporals.format(v.fecha, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
                         <td th:text="${v.cliente}">Cliente general</td>
+                        <td th:text="${v.usuario != null} ? ${v.usuario.username} : '—'">cajero</td>
                         <td class="text-center" th:text="${#lists.size(v.detalles)}">2</td>
+                        <td><span class="badge" th:classappend="${v.estado.claseBadge}" th:text="${v.estado.etiqueta}">Pendiente</span></td>
                         <td class="text-end fw-semibold" th:text="'S/ ' + ${#numbers.formatDecimal(v.total, 1, 'COMMA', 2, 'POINT')}">S/ 0.00</td>
                         <td class="text-end"><a th:href="@{/ventas/{id}(id=${v.id})}" class="btn btn-sm btn-outline-caffeto">Ver</a></td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(ventas)}">
-                        <td colspan="6" class="text-center text-muted">Todavía no hay ventas registradas.</td>
+                        <td colspan="8" class="text-center text-muted">Todavía no hay ventas registradas.</td>
                     </tr>
                 </tbody>
             </table>

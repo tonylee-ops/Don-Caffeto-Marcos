@@ -1,9 +1,12 @@
 package com.example.caffeto.service;
 
 import com.example.caffeto.model.DetalleVenta;
+import com.example.caffeto.model.EstadoPedido;
 import com.example.caffeto.model.Producto;
 import com.example.caffeto.model.Venta;
 import com.example.caffeto.repository.ProductoRepository;
+import com.example.caffeto.repository.UsuarioRepository;
+import com.example.caffeto.repository.MesaRepository;
 import com.example.caffeto.repository.VentaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,10 +21,18 @@ public class VentaService {
 
     private final VentaRepository ventaRepository;
     private final ProductoRepository productoRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final MesaRepository mesaRepository;
+    private final MesaService mesaService;
 
-    public VentaService(VentaRepository ventaRepository, ProductoRepository productoRepository) {
+    public VentaService(VentaRepository ventaRepository, ProductoRepository productoRepository,
+                        UsuarioRepository usuarioRepository, MesaRepository mesaRepository,
+                        MesaService mesaService) {
         this.ventaRepository = ventaRepository;
         this.productoRepository = productoRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.mesaRepository = mesaRepository;
+        this.mesaService = mesaService;
     }
 
     @Transactional(readOnly = true)
@@ -36,12 +47,20 @@ public class VentaService {
     }
 
     /**
-     * Registra una venta. {@code cantidades} asocia el id del producto con la cantidad pedida.
+     * Registra una venta a nombre del usuario que inició sesión. {@code cantidades} asocia el id del producto con la cantidad pedida.
      * Valida que haya stock suficiente, descuenta el stock y calcula el total.
      */
-    public Venta registrar(String cliente, Map<Long, Integer> cantidades) {
+    public Venta registrar(String cliente, Map<Long, Integer> cantidades, String username, Long mesaId) {
         Venta venta = new Venta();
-        venta.setCliente(cliente == null || cliente.isBlank() ? "Cliente general" : cliente.trim());
+        com.example.caffeto.model.Mesa mesa = mesaId == null ? null : mesaRepository.findById(mesaId)
+                .orElseThrow(() -> new IllegalArgumentException("Mesa no encontrada: " + mesaId));
+        venta.setMesa(mesa);
+        if (cliente != null && !cliente.isBlank()) {
+            venta.setCliente(cliente.trim());
+        } else {
+            venta.setCliente(mesa != null ? "Mesa " + mesa.getNumero() : "Cliente general");
+        }
+        venta.setUsuario(usuarioRepository.findByUsername(username).orElse(null));
 
         for (Map.Entry<Long, Integer> item : cantidades.entrySet()) {
             int cantidad = item.getValue() == null ? 0 : item.getValue();
@@ -66,7 +85,31 @@ public class VentaService {
         if (venta.getDetalles().isEmpty()) {
             throw new IllegalStateException("Agregue al menos un producto a la venta");
         }
+        if (mesa != null) {
+            mesaService.ocupar(mesa);
+        }
         return ventaRepository.save(venta);
+    }
+
+    /** Pedidos pendientes, en preparación o listos: los que se muestran en la pantalla de pedidos. */
+    @Transactional(readOnly = true)
+    public List<Venta> pedidosActivos() {
+        return ventaRepository.findPedidosPorEstado(
+                List.of(EstadoPedido.PENDIENTE, EstadoPedido.EN_PREPARACION, EstadoPedido.LISTO));
+    }
+
+    /**
+     * Avanza el pedido al siguiente estado. Solo se permite el paso esperado,
+     * por ejemplo no se puede entregar un pedido que todavía no está listo.
+     */
+    public void cambiarEstado(Long id, EstadoPedido desde, EstadoPedido hacia) {
+        Venta venta = ventaRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado: " + id));
+        if (venta.getEstado() != desde) {
+            throw new IllegalStateException("El pedido #" + id + " está " + venta.getEstado().getEtiqueta().toLowerCase()
+                    + "; no se puede marcar como " + hacia.getEtiqueta().toLowerCase());
+        }
+        venta.setEstado(hacia);
     }
 
     @Transactional(readOnly = true)

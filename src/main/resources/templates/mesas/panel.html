@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mesas')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="titulo-seccion h3 mb-1">Mesas del local</h1>
+            <span class="badge bg-success me-1" th:text="${libres} + ' libres'">10 libres</span>
+            <span class="badge bg-danger" th:text="${ocupadas} + ' ocupadas'">6 ocupadas</span>
+        </div>
+        <a class="btn btn-outline-caffeto" th:href="@{/ventas/nueva}">Pedido para llevar</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <section th:each="zona : ${zonas}" class="mb-4">
+        <h2 class="h5 titulo-seccion mb-3" th:text="${zona}">Salón</h2>
+        <div class="row g-3">
+            <th:block th:each="r : ${mesas}">
+            <div class="col-6 col-md-4 col-lg-3" th:if="${r.mesa.zona == zona}">
+                <div class="card card-caffeto h-100 mesa-tarjeta"
+                     th:classappend="${r.mesa.ocupada} ? 'mesa-ocupada' : 'mesa-libre'">
+                    <div class="card-body d-flex flex-column text-center">
+                        <div class="mesa-numero" th:text="${r.mesa.numero}">1</div>
+                        <div class="small text-muted mb-2" th:text="${r.mesa.capacidad} + ' personas'">4 personas</div>
+
+                        <th:block th:unless="${r.mesa.ocupada}">
+                            <span class="badge bg-success align-self-center mb-3">Libre</span>
+                            <a th:href="@{/ventas/nueva(mesa=${r.mesa.id})}" class="btn btn-success btn-sm mt-auto">Tomar pedido</a>
+                        </th:block>
+
+                        <th:block th:if="${r.mesa.ocupada}">
+                            <span class="badge bg-danger align-self-center mb-2">Ocupada</span>
+                            <div class="small mb-1" th:text="'Desde las ' + ${#temporals.format(r.mesa.ocupadaDesde, 'HH:mm')}">Desde las 10:30</div>
+                            <div class="small mb-1">
+                                <span th:text="${r.pedidosEnCurso} + ' pedido(s) en curso'">1 pedido en curso</span>
+                                <span th:if="${r.pedidosListos > 0}" class="badge bg-success ms-1"
+                                      th:text="${r.pedidosListos} + ' listo(s)'">1 listo</span>
+                            </div>
+                            <div class="fw-bold mb-3 total-pedido"
+                                 th:text="'Consumo: S/ ' + ${#numbers.formatDecimal(r.consumo, 1, 'COMMA', 2, 'POINT')}">Consumo: S/ 24.00</div>
+                            <div class="d-grid gap-1 mt-auto">
+                                <a th:href="@{/ventas/nueva(mesa=${r.mesa.id})}" class="btn btn-caffeto btn-sm">Agregar pedido</a>
+                                <button type="button" class="btn btn-outline-secondary btn-sm"
+                                        data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                        th:data-accion="@{/mesas/{id}/liberar(id=${r.mesa.id})}"
+                                        data-titulo="Liberar mesa" data-boton="Liberar"
+                                        th:data-mensaje="'¿Los clientes de la mesa ' + ${r.mesa.numero} + ' ya se retiraron? La mesa quedará libre.'">Liberar mesa</button>
+                            </div>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+            </th:block>
+        </div>
+    </section>
+</main>
+
+<script>
+    // Se actualiza cada 30 segundos para ver los cambios de otros meseros y de cocina
+    setTimeout(function () { location.reload(); }, 30000);
+</script>
+<div th:replace="~{fragments/layout :: confirmacion}"></div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -42,7 +42,10 @@ public class ProductoController {
 
     @GetMapping
     public String listar(Model model) {
-        model.addAttribute("productos", productoService.listar());
+        // Los activos primero y los desactivados al final
+        model.addAttribute("productos", productoService.listar().stream()
+                .sorted(java.util.Comparator.comparing((com.example.caffeto.model.Producto p) -> !p.isActivo()))
+                .toList());
         return "productos/lista";
     }
 
@@ -71,6 +74,13 @@ public class ProductoController {
         }
         productoService.guardar(producto);
         redirect.addFlashAttribute("mensaje", "Producto guardado correctamente");
+        return "redirect:/productos";
+    }
+
+    @PostMapping("/{id}/activar")
+    public String activar(@PathVariable Long id, RedirectAttributes redirect) {
+        productoService.activar(id);
+        redirect.addFlashAttribute("mensaje", "Producto activado: vuelve a aparecer en ventas");
         return "redirect:/productos";
     }
 

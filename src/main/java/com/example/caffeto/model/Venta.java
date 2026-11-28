@@ -26,6 +26,24 @@ public class Venta {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal total = BigDecimal.ZERO;
 
+    /**
+     * Estado del pedido en cocina. Las ventas anteriores a este módulo quedan sin estado
+     * y se muestran como entregadas.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar(20)")
+    private EstadoPedido estado = EstadoPedido.PENDIENTE;
+
+    /** Mesa del pedido; vacía si es para llevar o en barra. */
+    @ManyToOne
+    @JoinColumn(name = "mesa_id")
+    private Mesa mesa;
+
+    /** Usuario (cajero, mesero o administrador) que registró la venta. */
+    @ManyToOne
+    @JoinColumn(name = "usuario_id")
+    private Usuario usuario;
+
     @OneToMany(mappedBy = "venta", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<DetalleVenta> detalles = new ArrayList<>();
 
@@ -46,6 +64,12 @@ public class Venta {
     public void setCliente(String cliente) { this.cliente = cliente; }
     public BigDecimal getTotal() { return total; }
     public void setTotal(BigDecimal total) { this.total = total; }
+    public EstadoPedido getEstado() { return estado == null ? EstadoPedido.ENTREGADO : estado; }
+    public void setEstado(EstadoPedido estado) { this.estado = estado; }
+    public Mesa getMesa() { return mesa; }
+    public void setMesa(Mesa mesa) { this.mesa = mesa; }
+    public Usuario getUsuario() { return usuario; }
+    public void setUsuario(Usuario usuario) { this.usuario = usuario; }
     public List<DetalleVenta> getDetalles() { return detalles; }
     public void setDetalles(List<DetalleVenta> detalles) { this.detalles = detalles; }
 }

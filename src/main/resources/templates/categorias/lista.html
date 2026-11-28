@@ -25,10 +25,11 @@
                         <td th:text="${#lists.size(c.productos)}">0</td>
                         <td class="text-end">
                             <a th:href="@{/categorias/{id}/editar(id=${c.id})}" class="btn btn-sm btn-outline-caffeto">Editar</a>
-                            <form th:action="@{/categorias/{id}/eliminar(id=${c.id})}" method="post" class="d-inline"
-                                  onsubmit="return confirm('¿Eliminar esta categoría?');">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
-                            </form>
+                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                    data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                    th:data-accion="@{/categorias/{id}/eliminar(id=${c.id})}"
+                                    data-titulo="Eliminar categoría" data-boton="Eliminar"
+                                    th:data-mensaje="'¿Eliminar la categoría «' + ${c.nombre} + '»? Esta acción no se puede deshacer.'">Eliminar</button>
                         </td>
                     </tr>
                     <tr th:if="${#lists.isEmpty(categorias)}">
@@ -40,6 +41,7 @@
     </div>
 </main>
 
+<div th:replace="~{fragments/layout :: confirmacion}"></div>
 <script th:replace="~{fragments/layout :: scripts}"></script>
 </body>
 </html>

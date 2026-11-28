@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Pedidos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="titulo-seccion h3 mb-0">Pedidos en curso</h1>
+            <p class="text-muted small mb-0">La lista se actualiza sola cada 30 segundos.</p>
+        </div>
+        <a class="btn btn-caffeto" th:href="@{/ventas/nueva}"
+           sec:authorize="hasAnyRole('ADMIN','CAJERO','MESERO')">+ Nuevo pedido</a>
+    </div>
+
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="row g-3">
+        <div class="col-12 col-md-6 col-xl-4" th:each="p : ${pedidos}">
+            <div class="card card-caffeto h-100 pedido-tarjeta" th:classappend="'pedido-' + ${#strings.toLowerCase(p.estado)}">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-1">
+                        <h2 class="h5 mb-0">Pedido #<span th:text="${p.id}">1</span></h2>
+                        <span class="badge" th:classappend="${p.estado.claseBadge}" th:text="${p.estado.etiqueta}">Pendiente</span>
+                    </div>
+                    <p class="small text-muted mb-2">
+                        <span th:text="${#temporals.format(p.fecha, 'HH:mm')}">10:30</span> ·
+                        <strong th:if="${p.mesa != null}" th:text="'Mesa ' + ${p.mesa.numero} + ' · '">Mesa 3 ·</strong>
+                        <span th:text="${p.cliente}">Cliente</span>
+                        <span th:if="${p.usuario != null}" th:text="' · ' + ${p.usuario.username}">· mesero</span>
+                    </p>
+                    <ul class="list-unstyled flex-grow-1 mb-3">
+                        <li th:each="d : ${p.detalles}" class="py-1 border-bottom">
+                            <strong th:text="${d.cantidad} + ' ×'">2 ×</strong>
+                            <span th:text="${d.producto.nombre}">Capuccino</span>
+                        </li>
+                    </ul>
+
+                    <th:block sec:authorize="hasAnyRole('ADMIN','COCINERO')">
+                        <form th:if="${p.estado.name() == 'PENDIENTE'}" th:action="@{/pedidos/{id}/preparar(id=${p.id})}" method="post">
+                            <button type="submit" class="btn btn-warning w-100">Empezar a preparar</button>
+                        </form>
+                        <form th:if="${p.estado.name() == 'EN_PREPARACION'}" th:action="@{/pedidos/{id}/listo(id=${p.id})}" method="post">
+                            <button type="submit" class="btn btn-success w-100">Marcar como listo</button>
+                        </form>
+                    </th:block>
+                    <th:block sec:authorize="hasAnyRole('ADMIN','CAJERO','MESERO')">
+                        <form th:if="${p.estado.name() == 'LISTO'}" th:action="@{/pedidos/{id}/entregar(id=${p.id})}" method="post" class="mt-2">
+                            <button type="submit" class="btn btn-caffeto w-100">Entregar al cliente</button>
+                        </form>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+        <div class="col-12" th:if="${#lists.isEmpty(pedidos)}">
+            <div class="card card-caffeto">
+                <div class="card-body text-center text-muted py-5">No hay pedidos pendientes. ☕</div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    // Actualiza la lista para que la cocina vea los pedidos nuevos sin recargar a mano
+    setTimeout(function () { location.reload(); }, 30000);
+</script>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
