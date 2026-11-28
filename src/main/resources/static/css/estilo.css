@@ -113,3 +113,14 @@ body {
 .mesa-tarjeta { border-top: 6px solid #198754; }
 .mesa-ocupada { border-top-color: #dc3545; background: #fff7f7; }
 .mesa-numero { font-size: 2.2rem; font-weight: 800; color: var(--cafe-oscuro); line-height: 1.1; }
+
+/* Menú: que los botones y el usuario no se partan en dos líneas */
+.caffeto-nav .btn,
+.caffeto-nav .navbar-text,
+.caffeto-nav .nav-link { white-space: nowrap; }
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .caffeto-nav .nav-link { padding-left: .4rem !important; padding-right: .4rem !important; font-size: .92rem; }
+    .caffeto-nav .navbar-brand { font-size: 1.1rem; }
+    .caffeto-nav .navbar-text .badge { display: none; }
+    .caffeto-nav .btn-sm { padding: .2rem .5rem; font-size: .8rem; }
+}

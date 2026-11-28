@@ -86,7 +86,7 @@ public class VentaService {
             throw new IllegalStateException("Agregue al menos un producto a la venta");
         }
         if (mesa != null) {
-            mesaService.ocupar(mesa);
+            mesaService.ocupar(mesa, venta.getFecha());
         }
         return ventaRepository.save(venta);
     }

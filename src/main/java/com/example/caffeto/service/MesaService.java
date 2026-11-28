@@ -69,11 +69,14 @@ public class MesaService {
                 .orElseThrow(() -> new IllegalArgumentException("Mesa no encontrada: " + id));
     }
 
-    /** Marca la mesa como ocupada (si todavía estaba libre). Lo usa el registro de pedidos. */
-    public void ocupar(Mesa mesa) {
+    /**
+     * Marca la mesa como ocupada (si todavía estaba libre). Lo usa el registro de pedidos,
+     * que pasa la hora del pedido para que ese pedido cuente dentro de la ocupación.
+     */
+    public void ocupar(Mesa mesa, LocalDateTime desde) {
         if (!mesa.isOcupada()) {
             mesa.setOcupada(true);
-            mesa.setOcupadaDesde(LocalDateTime.now());
+            mesa.setOcupadaDesde(desde);
         }
     }
 
@@ -93,6 +96,7 @@ public class MesaService {
         if (m.getOcupadaDesde() == null) {
             return List.of();
         }
-        return ventaRepository.findByMesaDesde(m.getId(), m.getOcupadaDesde());
+        // Margen de unos segundos para los pedidos registrados antes de esta corrección
+        return ventaRepository.findByMesaDesde(m.getId(), m.getOcupadaDesde().minusSeconds(5));
     }
 }
